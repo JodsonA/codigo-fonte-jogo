@@ -134,7 +134,7 @@ export class HomeScene extends Phaser.Scene {
       ['herois', 'Heróis', () => this.scene.start('Herois'), COR.roxo],
       ['instanciar', 'Instanciar', () => this.scene.start('Instanciar'), 0xb455e0],
       ['loja', 'Loja', () => this.scene.start('Loja'), COR.laranja],
-      ['galeria', 'Galeria', () => this.scene.start('Galeria'), COR.destaque],
+      ['galeria', 'Codex', () => this.scene.start('Galeria'), COR.destaque],
       ['ajuda', 'Como jogar', () => this.comoJogar(), COR.ok],
     ];
     itens.forEach(([ic, nome, acao, cor], i) => {

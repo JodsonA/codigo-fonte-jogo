@@ -3,8 +3,9 @@ import { ARTES as ARTES_PERSONAGENS, dataUri } from '../arte/personagens';
 import { ARTES_CENARIO } from '../arte/cenario';
 import { ARTES_NOVAS } from '../arte/novos';
 import { ARTES_CAPITULOS_3_4 } from '../arte/capitulos34';
+import { ARTES_CAMPO } from '../arte/campo';
 
-const ARTES = [...ARTES_PERSONAGENS, ...ARTES_CENARIO, ...ARTES_NOVAS, ...ARTES_CAPITULOS_3_4];
+const ARTES = [...ARTES_PERSONAGENS, ...ARTES_CENARIO, ...ARTES_NOVAS, ...ARTES_CAPITULOS_3_4, ...ARTES_CAMPO];
 import { TXT, texto, LARGURA, ALTURA } from './ui';
 
 /** Converte a arte SVG em texturas antes de abrir o jogo. */

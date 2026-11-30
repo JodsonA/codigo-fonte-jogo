@@ -112,7 +112,7 @@ export class HeroisScene extends Phaser.Scene {
     c.add(cartao(this, x, 70, 460, 456, 0x1d1747, 0.92));
     c.add(titulo(this, x + 20, 80, h.nome, 22, TXT.ouro));
     if (h.raridade > 3) c.add(estrelas(this, x + 28, 122, h.raridade, 16));
-    c.add(texto(this, x + 20 + (h.raridade > 3 ? h.raridade * 14 + 8 : 0), 114, `${h.papel} · inspiração: ${h.inspiracao}`, 12, TXT.suave));
+    c.add(texto(this, x + 20 + (h.raridade > 3 ? h.raridade * 14 + 8 : 0), 114, h.papel, 12, TXT.suave));
     const naEquipe = jogo.naEquipe(h.id);
     c.add(new Botao(this, x + 384, 96, 130, 30, naEquipe ? 'Na equipe ✓' : 'Pôr na equipe', () => {
       aviso(this, jogo.alternarEquipe(h.id));
@@ -165,7 +165,8 @@ export class HeroisScene extends Phaser.Scene {
     c.add(texto(this, x + 426, yh + 10, h.habilidadeDesbloqueada ? 'Desbloqueada' : `Nível ${Heroi.NIVEL_HABILIDADE}`, 12, h.habilidadeDesbloqueada ? TXT.ok : TXT.ouro, { fontStyle: 'bold' }).setOrigin(1, 0));
     c.add(texto(this, x + 34, yh + 32, h.habilidade.descricao, 12, TXT.normal, { wordWrap: { width: 395 }, lineSpacing: 1 }));
 
-    c.add(new Botao(this, x + 230, 498, 420, 38, 'Ver código de atacar() e curiosidade', () => mostrarCodigo(this, h), COR.roxo, 14));
+    c.add(new Botao(this, x + 124, 498, 208, 38, 'Ver código de atacar()', () => mostrarCodigo(this, h), COR.roxo, 14));
+    c.add(new Botao(this, x + 336, 498, 208, 38, 'História no Codex', () => this.scene.start('Galeria', { abrir: `heroi-${h.id}`, voltar: 'Herois' }), COR.destaque, 14));
   }
 
   private treinar(h: Heroi, attr: Atributo) {
