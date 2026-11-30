@@ -17,8 +17,7 @@ export function mostrarCodigo(cena: Phaser.Scene, h: Heroi) {
   const explicacao = texto(
     cena, x0 + 24, y0 + 272,
     'Ada e Turing herdam da mesma classe Heroi e os dois têm o método atacar(). ' +
-      'A batalha só chama heroi.atacar(), sem saber quem é o herói. Cada classe decide o que acontece: isso é polimorfismo.\n\n' +
-      `Fato: ${h.fato}`,
+      'A batalha só chama heroi.atacar(), sem saber quem é o herói. Cada classe decide o que acontece: isso é polimorfismo.',
     14, TXT.normal, { wordWrap: { width: w - 48 }, lineSpacing: 4 },
   );
   const fechar = new Botao(cena, LARGURA / 2, y0 + h0 - 34, 180, 42, 'Fechar', () => c.destroy(), COR.ok);

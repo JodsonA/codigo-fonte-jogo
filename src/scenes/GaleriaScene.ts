@@ -11,6 +11,10 @@ interface Ficha {
   altura: number;
   estrelas?: number;
   bloqueado?: boolean;
+  /** Só heróis: quem inspirou o personagem e a história real por trás dele. */
+  inspiracao?: string;
+  historia?: string;
+  habilidade?: { nome: string; descricao: string };
 }
 
 const INIMIGOS: Ficha[] = [
@@ -36,18 +40,26 @@ const INIMIGOS: Ficha[] = [
 
 const POR_PAGINA = 6;
 
+/** Codex de personagens: fichas de heróis e bugs. Toque numa ficha para ler a história completa. */
 export class GaleriaScene extends Phaser.Scene {
   private pagina = 0;
   private conteudo?: Phaser.GameObjects.Container;
   private fichas: Ficha[] = [];
+  private abrir?: string;
+  private voltar = 'Home';
 
   constructor() { super('Galeria'); }
+
+  init(data: { abrir?: string; voltar?: string }) {
+    this.abrir = data?.abrir;
+    this.voltar = data?.voltar ?? 'Home';
+  }
 
   create() {
     this.add.image(0, 0, 'fundo-home').setOrigin(0).setDisplaySize(LARGURA, ALTURA);
     this.add.rectangle(0, 0, LARGURA, ALTURA, 0x0b0820, 0.5).setOrigin(0);
-    botaoVoltar(this, 'Início', 'Home');
-    titulo(this, LARGURA / 2, 12, 'Galeria de personagens', 24).setOrigin(0.5, 0);
+    botaoVoltar(this, this.voltar === 'Herois' ? 'Heróis' : 'Início', this.voltar);
+    titulo(this, LARGURA / 2, 12, 'Codex de personagens', 24).setOrigin(0.5, 0);
 
     const herois: Ficha[] = jogo.todos.map((h) => {
       const tem = jogo.colecao.has(h.id);
@@ -56,11 +68,14 @@ export class GaleriaScene extends Phaser.Scene {
         nome: tem ? h.nome : '???',
         tipo: `${h.raridade > 3 ? 'Herói do Instanciar' : 'Herói inicial'} · ${h.papel}`,
         descricao: tem
-          ? `Inspiração: ${h.inspiracao} (não é um retrato). Habilidade: ${h.habilidade.nome}.`
+          ? `Inspirado em ${h.inspiracao}. Toque para ler a história.`
           : 'Ainda não está na sua coleção. Consiga no Instanciar ou compre na Loja.',
         altura: 128,
         estrelas: h.raridade > 3 ? h.raridade : undefined,
         bloqueado: !tem,
+        inspiracao: h.inspiracao,
+        historia: h.fato,
+        habilidade: h.habilidade,
       };
     });
     this.fichas = [...herois, ...INIMIGOS];
@@ -77,7 +92,10 @@ export class GaleriaScene extends Phaser.Scene {
       proxima.setHabilitado(this.pagina < paginas - 1);
       this.montar();
     };
+    const alvo = this.fichas.findIndex((f) => f.chave === this.abrir);
+    if (alvo >= 0) this.pagina = Math.floor(alvo / POR_PAGINA);
     this.irPara(this.pagina);
+    if (alvo >= 0 && !this.fichas[alvo].bloqueado) this.detalhe(this.fichas[alvo]);
   }
 
   private irPara: (p: number) => void = () => {};
@@ -100,6 +118,58 @@ export class GaleriaScene extends Phaser.Scene {
       c.add(texto(this, x + 14, y + 170, f.tipo, 11, f.tipo.startsWith('Chef') || f.tipo.startsWith('Sub') ? TXT.perigo : TXT.ouro));
       if (f.estrelas) c.add(estrelas(this, x + 22, y + 18, f.estrelas, 16));
       c.add(texto(this, x + 14, y + 188, f.descricao, 12, TXT.suave, { wordWrap: { width: w - 28 }, lineSpacing: 2 }));
+      if (!f.bloqueado) {
+        const zona = this.add.zone(x, y, w, h - 2).setOrigin(0).setInteractive({ useHandCursor: true });
+        zona.on('pointerdown', () => this.detalhe(f));
+        c.add(zona);
+      }
     });
+  }
+
+  /** Ficha aberta: arte grande à esquerda, história e habilidade à direita. */
+  private detalhe(f: Ficha) {
+    const c = this.add.container(0, 0).setDepth(1000);
+    const veu = this.add.rectangle(0, 0, LARGURA, ALTURA, 0x000000, 0.65).setOrigin(0).setInteractive();
+    const w = 760;
+    const h = 440;
+    const x0 = (LARGURA - w) / 2;
+    const y0 = (ALTURA - h) / 2 + 10;
+    c.add([veu, cartao(this, x0, y0, w, h, 0x231a5c, 0.97, 0x9be3ff, 18)]);
+
+    // Arte
+    const palco = this.add.graphics();
+    palco.fillStyle(0x0e0a2a, 0.6).fillRoundedRect(x0 + 18, y0 + 18, 250, h - 36, 14);
+    const alturaArte = Math.min(300, f.altura * 2.1);
+    palco.fillStyle(0x000000, 0.3).fillEllipse(x0 + 143, y0 + h / 2 - 10 + alturaArte / 2 - 6, alturaArte * 0.6, 26);
+    c.add(palco);
+    const img = sprite(this, x0 + 143, y0 + h / 2 - 10, f.chave, alturaArte);
+    c.add(img);
+    this.tweens.add({ targets: img, scaleY: img.scaleY * 1.03, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    if (f.estrelas) c.add(estrelas(this, x0 + 40, y0 + 40, f.estrelas, 18));
+
+    // Texto
+    const tx = x0 + 292;
+    const larg = w - 292 - 26;
+    let y = y0 + 22;
+    c.add(titulo(this, tx, y, f.nome, 24, TXT.ouro));
+    y += 36;
+    c.add(texto(this, tx, y, f.tipo, 13, f.tipo.startsWith('Chef') || f.tipo.startsWith('Sub') ? TXT.perigo : TXT.destaque, { fontStyle: 'bold' }));
+    y += 30;
+    const secao = (rotulo: string, corpo: string, cor: string = TXT.normal) => {
+      c.add(texto(this, tx, y, rotulo, 12, TXT.suave, { fontStyle: 'bold' }));
+      y += 18;
+      const t = texto(this, tx, y, corpo, 14, cor, { wordWrap: { width: larg }, lineSpacing: 4 });
+      c.add(t);
+      y += t.height + 16;
+    };
+    if (f.historia) {
+      secao('INSPIRAÇÃO', `${f.inspiracao} (o personagem é uma homenagem, não um retrato).`);
+      secao('HISTÓRIA', f.historia);
+      if (f.habilidade) secao(`HABILIDADE · ${f.habilidade.nome.toUpperCase()}`, f.habilidade.descricao, TXT.ok);
+    } else {
+      secao('DESCRIÇÃO', f.descricao);
+    }
+
+    c.add(new Botao(this, x0 + 292 + larg / 2, y0 + h - 38, 200, 42, 'Fechar', () => c.destroy(), COR.ok, 16));
   }
 }
